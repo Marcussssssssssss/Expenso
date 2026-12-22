@@ -24,7 +24,10 @@ jobs:
           docker run -d --name expenso -p 127.0.0.1:3000:8080 expenso
       - name: Check the page and assets through the published port
         run: |
-          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:3000/ | grep '<title>Expenso'
+          # Docker can publish the port before Node is ready to answer.
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 1 --max-time 3 \
+            http://127.0.0.1:3000/ -o "$RUNNER_TEMP/index.html"
+          grep -F '<title>Expenso' "$RUNNER_TEMP/index.html"
           for file in app.js expenses.js styles.css wallet.webp inter.woff2 icons.svg logo.svg; do
             curl -fsS "http://127.0.0.1:3000/$file" -o /dev/null
           done
