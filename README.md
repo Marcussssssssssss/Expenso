@@ -39,6 +39,10 @@ The image contains the Node server and the files in `public/`. The server listen
 
 The original Windows machine had no Docker CLI, and Windows denied access to host port 8080. The [GitHub Actions workflow](.github/workflows/check.yml) runs the tests, builds the image on Linux, starts a container and requests the page and its assets over HTTP. It then publishes the static files to GitHub Pages.
 
+### What went wrong on the first run
+
+The [first run](https://github.com/Marcussssssssssss/Expenso/actions/runs/51021645289) built the image and started the container, but the first HTTP request returned `Connection reset by peer`. Starting a container can finish before its server is ready. The check now retries that read-only request up to eight times with a one-second delay. In the [successful run](https://github.com/Marcussssssssssss/Expenso/actions/runs/51021889042), the first request reset again and the next one returned the Expenso page. The workflow also checked each asset before publishing.
+
 ## How it works
 
 ```text
@@ -78,6 +82,8 @@ This prototype uses one budget for every month and a fixed category list. Cleari
 OpenAI Codex assisted with the design, implementation, Docker setup, automated testing, deployment and documentation. The wallet illustration came from OpenAI's built-in image generator. Chrome and Playwright were used to check the demo at desktop and mobile sizes.
 
 The project uses [Inter](https://github.com/rsms/inter) from [Fontsource](https://www.npmjs.com/package/@fontsource-variable/inter) under the [SIL Open Font License](public/Inter-LICENSE.txt). References included the [Dockerfile guide](https://docs.docker.com/build/concepts/dockerfile/), [Docker port publishing](https://docs.docker.com/engine/containers/run/), the [Node image](https://github.com/nodejs/docker-node) and [GitHub Pages workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+The workflow uses the [curl retry options](https://curl.se/docs/manpage.html#--retry-all-errors) and the official GitHub Pages actions for [upload](https://github.com/actions/upload-pages-artifact) and [deployment](https://github.com/actions/deploy-pages).
 
 <details>
 <summary>Wallet illustration prompt</summary>
