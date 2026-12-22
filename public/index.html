@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6945e6">
+  <title>Expenso | Expense tracker</title>
+  <link rel="icon" href="./logo.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container toolbar">
+      <a href="#overview" class="brand"><img src="./logo.svg" width="38" height="38" alt="">Expenso</a>
+      <nav aria-label="Main">
+        <a href="#overview" aria-current="page"><svg><use href="./icons.svg#overview"/></svg>Overview</a>
+        <a href="#expenses"><svg><use href="./icons.svg#receipt"/></svg>Expenses</a>
+      </nav>
+      <span id="status" role="status"><svg><use href="./icons.svg#saved"/></svg>Saved locally</span>
+      <button class="icon" id="settings" aria-label="Settings" title="Settings">
+        <svg><use href="./icons.svg#settings"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="heading">
+      <h1>Monthly overview</h1>
+      <div class="month-nav">
+        <button id="prev" aria-label="Previous month"><svg><use href="./icons.svg#left"/></svg></button>
+        <button id="month" title="Return to current month">
+          <svg><use href="./icons.svg#calendar"/></svg><span aria-live="polite"></span>
+        </button>
+        <button id="next" aria-label="Next month"><svg><use href="./icons.svg#right"/></svg></button>
+      </div>
+      <button id="add" class="primary"><svg><use href="./icons.svg#plus"/></svg>Add expense</button>
+    </div>
+
+    <div class="cards">
+      <section class="summary">
+        <div class="totals">
+          <h2>Total spent</h2>
+          <strong id="spent"></strong>
+          <p id="comparison">
+            <span><svg><use href="./icons.svg#trend"/></svg><b></b></span> vs last month
+          </p>
+        </div>
+        <img class="wallet" src="./wallet.webp" alt="" width="680" height="510">
+        <div class="budget">
+          <div>
+            <button id="budget-edit" aria-label="Edit monthly budget">
+              Monthly budget <svg><use href="./icons.svg#edit"/></svg>
+            </button>
+            <strong id="limit"></strong>
+          </div>
+          <progress id="meter" aria-label="Monthly budget spent"></progress>
+          <div class="budget-detail"><span id="remaining"></span><span id="used"></span></div>
+        </div>
+      </section>
+
+      <section class="breakdown">
+        <h2>Spending by category</h2>
+        <div class="chart-area">
+          <div id="donut">
+            <div><strong id="count"></strong><span id="unit"></span></div>
+          </div>
+          <div id="legend"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="expenses">
+      <div class="list-heading">
+        <h2>Recent expenses</h2>
+        <a href="#expenses" id="view-all">View all <svg><use href="./icons.svg#arrow"/></svg></a>
+        <div id="filters" hidden>
+          <label>Search <input type="search" id="search" autocomplete="off"></label>
+          <select id="filter" aria-label="Filter by category"><option value="">All categories</option></select>
+        </div>
+      </div>
+      <table aria-label="Expenses">
+        <thead>
+          <tr><th>Expense</th><th>Category</th><th>Date</th><th class="amount">Amount</th><th aria-label="Actions"></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="empty" hidden></p>
+    </section>
+    <noscript>Turn on JavaScript to use Expenso.</noscript>
+  </main>
+
+  <template id="entry">
+    <tr>
+      <td><div class="description"><span class="tile"><svg><use/></svg></span><strong></strong></div></td>
+      <td><span class="badge"></span></td>
+      <td><time></time></td>
+      <td class="amount"></td>
+      <td>
+        <div class="actions">
+          <button class="icon edit" title="Edit"><svg><use href="./icons.svg#edit"/></svg></button>
+          <button class="icon delete" title="Delete"><svg><use href="./icons.svg#delete"/></svg></button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <dialog id="expense-dialog" aria-labelledby="form-title">
+    <form id="expense-form">
+      <div class="dialog-heading">
+        <h2 id="form-title">Add expense</h2>
+        <button class="icon close" type="button" aria-label="Close"><svg><use href="./icons.svg#close"/></svg></button>
+      </div>
+      <label>Expense name
+        <input id="name" required maxlength="60" autofocus autocomplete="off" pattern=".*\S.*" title="Enter an expense name">
+      </label>
+      <label>Amount (RM)
+        <input id="amount" inputmode="decimal" required autocomplete="off">
+      </label>
+      <div class="fields">
+        <label>Category <select id="category"></select></label>
+        <label>Date <input type="date" id="date" min="1900-01-01" max="9999-12-31" required></label>
+      </div>
+      <div class="dialog-buttons">
+        <button type="button" class="close secondary">Cancel</button>
+        <button class="primary" id="save">Add expense</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="preferences" aria-labelledby="preferences-title">
+    <form id="budget-form">
+      <div class="dialog-heading">
+        <h2 id="preferences-title">Settings</h2>
+        <button class="icon close" type="button" aria-label="Close"><svg><use href="./icons.svg#close"/></svg></button>
+      </div>
+      <label>Monthly budget (RM)
+        <input id="budget" inputmode="decimal" required autocomplete="off" autofocus aria-describedby="budget-hint">
+      </label>
+      <p id="budget-hint">This limit applies to every month. Expenso stores your data in this browser.</p>
+      <div class="dialog-buttons">
+        <button type="button" class="restore" id="reset">Reset sample data</button>
+        <button class="primary">Save budget</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-message"></p>
+    <form method="dialog" class="dialog-buttons">
+      <button value="cancel" class="secondary" autofocus>Cancel</button>
+      <button value="ok" id="confirm-action" class="primary danger"></button>
+    </form>
+  </dialog>
+  <div id="notice" role="status"></div>
+</body>
+</html>

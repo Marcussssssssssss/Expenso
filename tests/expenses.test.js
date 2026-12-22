@@ -1,0 +1,46 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { localDate, money, parseAmount, sampleData, shiftMonth, summarize } from '../public/expenses.js'
+
+test('ringgit and fractional amounts convert to whole sen', () => {
+  assert.equal(parseAmount('12'), 1200)
+  assert.equal(parseAmount(' 12.5 '), 1250)
+  assert.equal(parseAmount('.09'), 9)
+  assert.equal(parseAmount('0.10') + parseAmount('0.20'), 30)
+  assert.equal(money(124850), 'RM 1,248.50')
+})
+
+test('invalid amounts cannot become expenses', () => {
+  for (const value of ['', '0', '0.00', '-1', '3.999', '2e5', '1,2', '1000000', 'abc']) {
+    assert.equal(parseAmount(value), null, value)
+  }
+})
+
+test('month navigation crosses year boundaries', () => {
+  assert.equal(shiftMonth('2026-01', -1), '2025-12')
+  assert.equal(shiftMonth('2026-12', 1), '2027-01')
+  assert.equal(localDate(new Date(2026, 0, 1, 0, 1)), '2026-01-01')
+})
+
+test('a new expense changes the month and its category by the same amount', () => {
+  const { expenses } = sampleData('2026-01-01')
+  const before = summarize(expenses, '2026-01')
+  const lunch = { name: 'Lunch', category: 'Food & drinks', amount: 1250, date: '2026-01-01' }
+  const after = summarize([lunch, ...expenses], '2026-01')
+  assert.equal(before.total, 124850)
+  assert.equal(after.total, 126100)
+  assert.equal(after.byCategory[lunch.category] - before.byCategory[lunch.category], 1250)
+  assert.equal(after.rows[0], lunch)
+  assert.equal(summarize(expenses, '2025-12').total, 144650)
+})
+
+test('dates sort newest first without changing the saved order', () => {
+  const rows = [
+    { amount: 30, category: 'Bills', date: '2026-05-01' },
+    { amount: 90, category: 'Bills', date: '2026-05-31' }
+  ]
+  const result = summarize(rows, '2026-05')
+  assert.equal(result.rows[0], rows[1])
+  assert.deepEqual(result.byCategory, { Bills: 120 })
+  assert.deepEqual(summarize(rows, '2026-06'), { rows: [], byCategory: {}, total: 0 })
+})

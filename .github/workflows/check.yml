@@ -1,0 +1,52 @@
+name: Test Expenso in Docker and publish the demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Run the expense tests
+        run: node --test tests/*.test.js
+      - name: Build and start the app
+        run: |
+          docker build -t expenso .
+          docker run -d --name expenso -p 127.0.0.1:3000:8080 expenso
+      - name: Check the page and assets through the published port
+        run: |
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:3000/ | grep '<title>Expenso'
+          for file in app.js expenses.js styles.css wallet.webp inter.woff2 icons.svg logo.svg; do
+            curl -fsS "http://127.0.0.1:3000/$file" -o /dev/null
+          done
+      - name: Print server logs and stop the container
+        if: always()
+        run: |
+          docker logs expenso
+          docker rm -f expenso
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
