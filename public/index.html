@@ -29,10 +29,21 @@
       <h1>Monthly overview</h1>
       <div class="month-nav">
         <button id="prev" aria-label="Previous month"><svg><use href="./icons.svg#left"/></svg></button>
-        <button id="month" title="Return to current month">
+        <button id="month" title="Choose month and year" popovertarget="month-picker" aria-haspopup="dialog">
           <svg><use href="./icons.svg#calendar"/></svg><span aria-live="polite"></span>
         </button>
         <button id="next" aria-label="Next month"><svg><use href="./icons.svg#right"/></svg></button>
+      </div>
+      <div id="month-picker" popover role="dialog" aria-label="Choose month and year">
+        <div class="year-nav">
+          <button id="prev-year" class="icon"><svg><use href="./icons.svg#left"/></svg></button>
+          <button id="picker-year" aria-controls="period-options">
+            <span aria-live="polite"></span><svg><use href="./icons.svg#right"/></svg>
+          </button>
+          <button id="next-year" class="icon"><svg><use href="./icons.svg#right"/></svg></button>
+        </div>
+        <div id="period-options"></div>
+        <button id="this-month"><svg><use href="./icons.svg#calendar"/></svg>This month</button>
       </div>
       <button id="add" class="primary"><svg><use href="./icons.svg#plus"/></svg>Add expense</button>
     </div>

@@ -233,9 +233,70 @@ $('#reset').onclick = () => confirmAction('Reset sample data?', 'This replaces a
   save('Sample data restored')
 })
 
-$('#prev').onclick = () => { month = shiftMonth(month, -1); render() }
-$('#next').onclick = () => { month = shiftMonth(month, 1); render() }
-$('#month').onclick = () => { month = currentMonth(); render() }
+const picker = $('#month-picker')
+const options = $('#period-options')
+
+function selectMonth(value) {
+  month = value
+  if (picker.matches(':popover-open')) picker.hidePopover()
+  render()
+}
+
+// Browsing years is temporary. Only a month selection changes the dashboard.
+function showPeriods(year, choosingYear = false) {
+  const firstYear = year - (year - 1900) % 12
+  const step = choosingYear ? 12 : 1
+  const heading = $('#picker-year')
+  heading.querySelector('span').textContent = choosingYear ? firstYear + ' – ' + (firstYear + 11) : year
+  heading.title = choosingYear ? 'Show months' : 'Choose year'
+  heading.setAttribute('aria-expanded', choosingYear)
+  heading.onclick = () => showPeriods(year, !choosingYear)
+
+  for (const [id, direction, label] of [['prev-year', -1, 'Previous'], ['next-year', 1, 'Next']]) {
+    const button = $('#' + id)
+    const target = year + direction * step
+    button.disabled = target < 1900 || target > 9999
+    button.setAttribute('aria-label', label + (choosingYear ? ' 12 years' : ' year'))
+    button.onclick = () => showPeriods(target, choosingYear)
+  }
+
+  options.replaceChildren()
+  for (let i = 0; i < 12; i++) {
+    const button = document.createElement('button')
+    if (choosingYear) {
+      const value = firstYear + i
+      button.textContent = value
+      button.setAttribute('aria-pressed', value === year)
+      button.onclick = () => {
+        showPeriods(value)
+        options.children[Number(month.slice(5)) - 1].focus()
+      }
+    } else {
+      const value = year + '-' + String(i + 1).padStart(2, '0')
+      const label = monthFormat.format(new Date(year, i, 1))
+      button.textContent = label.slice(0, 3)
+      button.setAttribute('aria-label', label)
+      button.setAttribute('aria-pressed', value === month)
+      button.autofocus = value === month
+      button.onclick = () => selectMonth(value)
+    }
+    options.append(button)
+  }
+}
+
+picker.addEventListener('beforetoggle', event => {
+  if (event.newState === 'open') showPeriods(Number(month.slice(0, 4)))
+})
+options.onkeydown = event => {
+  const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[event.key]
+  if (!offset) return
+  event.preventDefault()
+  const index = Array.from(options.children).indexOf(event.target)
+  options.children[index + offset]?.focus()
+}
+$('#this-month').onclick = () => selectMonth(currentMonth())
+$('#prev').onclick = () => selectMonth(shiftMonth(month, -1))
+$('#next').onclick = () => selectMonth(shiftMonth(month, 1))
 $('#search').oninput = render
 $('#filter').onchange = render
 $('#add').onclick = () => openExpense()

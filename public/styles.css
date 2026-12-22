@@ -103,6 +103,7 @@ main.container { padding: 34px 0 58px; }
 .heading, .list-heading, .dialog-heading, .budget > div { display: flex; align-items: center; justify-content: space-between; }
 .heading { gap: 14px; margin-bottom: 24px; }
 .month-nav {
+  anchor-name: --month-nav;
   display: flex;
   margin-left: auto;
   background: white;
@@ -113,6 +114,42 @@ main.container { padding: 34px 0 58px; }
 .month-nav button { height: 42px; min-width: 36px; color: #53566f; }
 .month-nav #month { min-width: 151px; color: #32344b; }
 .month-nav svg { width: 17px; }
+.month-nav button:focus-visible { outline-offset: -3px; }
+.heading:has(#month-picker:popover-open) #month { color: var(--primary); background: #f3f0ff; }
+
+/* Use the trigger as an anchor when there is room, otherwise center the picker. */
+#month-picker {
+  width: min(300px, 92vw);
+  max-height: calc(100dvh - 24px);
+  padding: 12px 14px 6px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 38px #22204d21, 0 2px 6px #22204d0a;
+}
+@supports (position-anchor: --month-nav) {
+  @media (min-height: 560px) {
+    #month-picker {
+      position-anchor: --month-nav;
+      inset: calc(anchor(bottom) + 9px) auto auto anchor(center);
+      margin: 0;
+      translate: -50% 0;
+    }
+  }
+}
+.year-nav { display: flex; align-items: center; justify-content: space-between; }
+#picker-year { height: 36px; padding: 0 11px; border-radius: 9px; font-size: 16px; font-weight: 650; }
+#picker-year svg { width: 16px; transform: rotate(90deg); }
+#picker-year[aria-expanded="true"] svg { transform: rotate(-90deg); }
+#period-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 10px 0; }
+#period-options button { height: 42px; border-radius: 10px; }
+#picker-year:hover, #period-options button:hover { background: #f3f0ff; color: var(--primary); }
+#period-options button[aria-pressed="true"] { color: white; background: var(--primary); }
+#this-month { border-top: 1px solid var(--line); width: 100%; height: 44px; color: var(--primary); }
+#this-month svg { width: 16px; }
+#this-month:hover { text-decoration: underline; }
+
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 24px; }
 section {
   min-width: 0;

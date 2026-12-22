@@ -12,7 +12,8 @@ Expenso tracks monthly spending in Malaysian ringgit. Add a purchase to see how 
 2. Select **Add expense**. Enter **Lunch** and **12.50**, leave **Food & drinks** and today's date selected, and save.
 3. The total rises from **RM 1,248.50** to **RM 1,261.00**. The RM 2,000 budget now has **RM 739.00** left.
 4. Select **Food & drinks** in the chart legend to see the purchases behind that number. Search for **Lunch**. Refresh to check that the expense is still there.
-5. Use the pencil or bin to edit or delete an expense. The month arrows switch periods. Select the month name to return to the current month.
+5. Select the calendar icon or month name to open the picker. Tap the year to choose another year, then select a month. The outer arrows move one month at a time. **This month** jumps back to the current month.
+6. Use the pencil or bin to edit or delete an expense.
 
 ## Run locally
 
