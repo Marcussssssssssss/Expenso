@@ -77,18 +77,3 @@ The [tests](tests/expenses.test.js) use Node's built-in test runner. They cover 
 The category breakdown is the extra feature. It lets someone click through to the purchases behind a total without adding a chart library.
 
 This prototype uses one budget for every month and a fixed category list. Clearing browser data removes changes. For a backup, the next step would be a JSON export and a validated import. Cross-device access would require accounts and an API with per-user storage.
-
-## Tools and credits
-
-OpenAI Codex assisted with the design, implementation, Docker setup, automated testing, deployment and documentation. The wallet illustration came from OpenAI's built-in image generator. Chrome and Playwright were used to check the demo at desktop and mobile sizes.
-
-The project uses [Inter](https://github.com/rsms/inter) from [Fontsource](https://www.npmjs.com/package/@fontsource-variable/inter) under the [SIL Open Font License](public/Inter-LICENSE.txt). References included the [Dockerfile guide](https://docs.docker.com/build/concepts/dockerfile/), [Docker port publishing](https://docs.docker.com/engine/containers/run/), the [Node image](https://github.com/nodejs/docker-node) and [GitHub Pages workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
-
-The workflow uses the [curl retry options](https://curl.se/docs/manpage.html#--retry-all-errors) and the official GitHub Pages actions for [upload](https://github.com/actions/upload-pages-artifact) and [deployment](https://github.com/actions/deploy-pages).
-
-<details>
-<summary>Wallet illustration prompt</summary>
-
-A premium tiny 3D illustration of tracking an expense. A plump soft purple periwinkle bifold wallet seen in three-quarter view, with a rounded violet tab and a small gold snap. A single white paper receipt showing just a few lavender strokes and a jagged edge is tucked into the top at a jaunty angle next to a mint green card. Two bright yellow-gold coins float playfully, one on each side of the wallet at different heights. A few tiny four-point sparkles. Friendly soft clay-like materials, precise smooth bevels, understated stitching on the wallet, delicate ambient occlusion, luminous diffuse studio light from top left. Clean modern polished financial app illustration, expressive and simple enough to read at small size. Landscape composition, centered, compact, with the wallet the clear hero, all objects fully visible and tightly framed, isolated on true transparent background. No text, no letters, no numbers, no currency signs, no logos, no floor, no backdrop.
-
-</details>
